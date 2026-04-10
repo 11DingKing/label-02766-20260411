@@ -1,0 +1,28 @@
+{
+  "name": "rhaiforge-admin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx vite --port 8081",
+    "build": "npx vue-tsc --noEmit && npx vite build",
+    "preview": "npx vite preview"
+  },
+  "dependencies": {
+    "vue": "^3.4.0",
+    "vue-router": "^4.3.0",
+    "pinia": "^2.2.0",
+    "element-plus": "^2.8.0",
+    "@element-plus/icons-vue": "^2.3.0",
+    "axios": "^1.7.0",
+    "monaco-editor": "^0.50.0",
+    "@vueuse/core": "^11.0.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.1.0",
+    "typescript": "^5.5.0",
+    "vite": "^5.4.0",
+    "vue-tsc": "^2.1.0",
+    "sass": "^1.77.0"
+  }
+}

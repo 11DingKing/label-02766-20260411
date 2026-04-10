@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: rhaiforge-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: rhaiforge
+      POSTGRES_PASSWORD: rhaiforge_secret
+      POSTGRES_DB: rhaiforge
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rhaiforge"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Rust Backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: rhaiforge-backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://rhaiforge:rhaiforge_secret@postgres:5432/rhaiforge
+      JWT_SECRET: rhaiforge_jwt_secret_key_change_in_production_2024
+      JWT_EXPIRATION_HOURS: "24"
+      SERVER_HOST: "0.0.0.0"
+      SERVER_PORT: "8080"
+      RUST_LOG: info,rhaiforge_backend=debug
+      RHAI_MAX_EXECUTION_TIME: "300"
+      RHAI_MAX_OPERATIONS: "1000000"
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Vue Frontend
+  frontend-admin:
+    build:
+      context: ./frontend-admin
+      dockerfile: Dockerfile
+    container_name: rhaiforge-frontend
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
